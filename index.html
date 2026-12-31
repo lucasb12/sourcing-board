@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-locked>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vinted sourcing board</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="A private board. It opens only with its full link.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  /* Layout: a sticky control rail over a dense grid of swing-tag cards; the resale multiple sits on each photo as a price-gun sticker. */
+  --paper: #eceef1;
+  --card: #ffffff;
+  --ink: #14161b;
+  --muted: #5a6170;
+  --line: #d3d8df;
+  --sticker: #ff4b1f;
+  --sticker-ink: #14161b;
+  --good: #0aac23;
+  --warn: #fbb315;
+  --bad: #dc3c3d;
+  --display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --paper: #111318; --card: #1a1d24; --ink: #eceef2; --muted: #9ba3b1; --line: #2c313b; --sticker: #ff5a2e; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --paper: #111318; --card: #1a1d24; --ink: #eceef2; --muted: #9ba3b1; --line: #2c313b; --sticker: #ff5a2e; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.45 var(--body); }
+a { color: inherit; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--sticker); outline-offset: 2px; }
+.wrap { max-width: 1480px; margin: 0 auto; padding: 0 20px; }
+
+/* masthead */
+.mast { padding: 28px 0 14px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 28px; }
+.mast h1 { font: 800 clamp(30px, 5vw, 46px)/0.95 var(--display); letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+.mast h1 span { display: inline-block; background: var(--sticker); color: var(--sticker-ink); padding: 0 .18em .04em; transform: rotate(-2deg); border-radius: 4px; }
+.mast p { margin: 0; max-width: 62ch; color: var(--muted); }
+.mast p b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.notice { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid var(--warn); background: var(--card); border-radius: 6px; }
+
+/* control rail */
+.rail { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); padding: 10px 0; }
+.rail .wrap { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.tabs button { border: 1px solid var(--line); background: transparent; padding: 6px 11px; border-radius: 999px; cursor: pointer; font-weight: 500; }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.tabs button small { font: 400 12px var(--mono); opacity: .75; margin-left: 4px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
+.filters select, .filters input[type="search"] { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; }
+.filters input[type="search"] { width: 150px; }
+.filters label.check { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; white-space: nowrap; }
+.count { margin: 14px 0 10px; color: var(--muted); font-size: 14px; }
+
+/* cards */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 14px; padding-bottom: 28px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.card.is-marked { outline: 2px solid var(--ink); outline-offset: -2px; }
+.photo { position: relative; display: block; aspect-ratio: 4 / 5; background: var(--line); }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; max-width: 100%; }
+.sticker { position: absolute; left: 10px; top: 10px; transform: rotate(-5deg); background: var(--sticker); color: var(--sticker-ink); font: 500 19px/1 var(--mono); padding: 7px 9px 6px; border-radius: 5px; box-shadow: 0 1px 0 rgba(0,0,0,.25); }
+.sticker.soft { background: var(--card); color: var(--ink); border: 1.5px dashed var(--ink); box-shadow: none; }
+.newtag { position: absolute; right: 8px; top: 10px; background: var(--ink); color: var(--paper); font: 500 11px/1 var(--mono); letter-spacing: .08em; padding: 5px 7px; border-radius: 4px; }
+.body { padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+.brand { font: 600 12px/1.2 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.title { font: 600 16px/1.25 var(--display); margin: 0; overflow-wrap: anywhere; }
+.title a { text-decoration: none; }
+.title a:hover { text-decoration: underline; }
+.spec { color: var(--muted); font-size: 13px; }
+.money { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.money .pay { font-size: 22px; font-weight: 500; }
+.money .was { color: var(--muted); text-decoration: line-through; font-size: 13px; }
+.money .est { font-size: 14px; color: var(--muted); }
+.money .est b { color: var(--ink); font-weight: 500; }
+.money .gain { font-size: 14px; }
+.money .gain::before { content: "▲ "; color: var(--good); font-size: 10px; vertical-align: 1px; }
+
+/* where the asking price sits against similar listings */
+.strip { position: relative; height: 8px; border-radius: 4px; background: var(--line); margin: 6px 0 2px; }
+.strip .band { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--muted); opacity: .55; }
+.strip .tick { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.strip .dot { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--sticker); border: 2px solid var(--card); }
+.striplabel { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.conf { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+.bars { display: inline-flex; gap: 2px; align-items: flex-end; height: 11px; }
+.bars i { width: 3px; background: var(--line); border-radius: 1px; }
+.bars i:nth-child(1) { height: 5px; } .bars i:nth-child(2) { height: 8px; } .bars i:nth-child(3) { height: 11px; }
+.bars[data-n="1"] i:nth-child(-n+1), .bars[data-n="2"] i:nth-child(-n+2), .bars[data-n="3"] i:nth-child(-n+3) { background: var(--ink); }
+.flags { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; margin: 0; padding: 0; list-style: none; }
+.flags li { display: flex; gap: 6px; align-items: baseline; }
+.flags li::before { flex: none; font-size: 10px; width: 10px; text-align: center; }
+.flags .red::before { content: "■"; color: var(--bad); }
+.flags .amber::before { content: "▲"; color: var(--warn); }
+.flags .green::before { content: "●"; color: var(--good); }
+.flags .note { color: var(--muted); }
+.flags .note::before { content: "–"; color: var(--muted); }
+.review { font-size: 13px; border-left: 3px solid var(--ink); padding: 2px 0 2px 9px; }
+.review b { font-weight: 600; }
+details { font-size: 13px; }
+details summary { cursor: pointer; color: var(--muted); }
+details ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+details li { display: flex; justify-content: space-between; gap: 10px; }
+details li span:last-child { font-family: var(--mono); white-space: nowrap; }
+details p { margin: 8px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.foot { margin-top: auto; padding-top: 4px; display: flex; flex-direction: column; gap: 8px; }
+.facts { font-size: 12.5px; color: var(--muted); }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.acts a, .acts button { border: 1px solid var(--line); background: transparent; border-radius: 6px; padding: 6px 9px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; }
+.acts a { background: var(--ink); color: var(--paper); border-color: var(--ink); flex: 1; text-align: center; white-space: nowrap; }
+.acts button[aria-pressed="true"] { background: var(--sticker); color: var(--sticker-ink); border-color: var(--sticker); }
+.acts button:disabled { opacity: .5; cursor: default; }
+.empty { padding: 48px 0; text-align: center; color: var(--muted); }
+.empty button { margin-top: 10px; border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+
+/* how it works */
+.how { border-top: 1px solid var(--line); padding: 26px 0 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 18px 32px; }
+.how h2 { font: 800 22px/1.1 var(--display); margin: 0 0 4px; grid-column: 1 / -1; }
+.how h3 { font: 600 15px/1.3 var(--body); margin: 0 0 4px; }
+.how p { margin: 0; color: var(--muted); max-width: 65ch; }
+
+.gate { padding: 4px 0 64px; max-width: 46ch; }
+.gate h2 { font: 800 24px/1.1 var(--display); margin: 0 0 8px; text-wrap: balance; }
+.gate p { margin: 0; color: var(--muted); }
+.gated .rail, .gated main, .gated #summary { display: none; }
+
+@media (max-width: 540px) {
+  .wrap { padding: 0 16px; }
+  .grid { grid-template-columns: 1fr; }
+  .filters { margin-left: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 100%; }
+  .filters select { width: 100%; }
+  .filters label.check { white-space: normal; }
+  .filters input[type="search"] { width: 100%; grid-column: 1 / -1; }
+  .rail { position: static; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card { transition: transform .15s ease; }
+  .card:hover { transform: translateY(-2px); }
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="mast">
+    <h1>Sourcing <span>board</span></h1>
+    <p id="summary">Loading the latest scan…</p>
+  </div>
+  <div class="notice" id="notice" hidden></div>
+  <div class="notice" id="sync" hidden></div>
+</header>
+
+<div class="wrap" id="gate" hidden>
+  <div class="gate"><h2 id="gate-h"></h2><p id="gate-p"></p></div>
+</div>
+
+<div class="rail">
+  <div class="wrap">
+    <div class="tabs" id="tabs" role="group" aria-label="Which listings to show">
+      <button type="button" data-view="strong" aria-pressed="true">Strong deals<small id="n-strong"></small></button>
+      <button type="button" data-view="all" aria-pressed="false">All matches<small id="n-all"></small></button>
+      <button type="button" data-view="shortlist" aria-pressed="false">Shortlist<small id="n-shortlist"></small></button>
+      <button type="button" data-view="done" aria-pressed="false">Bought or passed<small id="n-done"></small></button>
+      <button type="button" data-view="aside" aria-pressed="false">Set aside by review<small id="n-aside"></small></button>
+    </div>
+    <div class="filters">
+      <select id="f-type" aria-label="Type"><option value="">All types</option></select>
+      <select id="f-brand" aria-label="Brand"><option value="">All brands</option></select>
+      <select id="f-gender" aria-label="Department"><option value="">Women &amp; men</option><option>Women</option><option>Men</option></select>
+      <select id="f-max" aria-label="Maximum price"><option value="">Any price</option><option value="50">Up to £50</option><option value="100">Up to £100</option><option value="150">Up to £150</option><option value="200">Up to £200</option></select>
+      <select id="f-sort" aria-label="Sort by"><option value="score">Best deal first</option><option value="new">Newest listed</option><option value="mult">Biggest multiple</option><option value="profit">Biggest profit</option><option value="price">Lowest price</option></select>
+      <label class="check"><input type="checkbox" id="f-fresh"> New in last scan</label>
+      <input type="search" id="f-q" placeholder="Search titles" aria-label="Search titles">
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>
+    <div>Nothing matches these filters.</div>
+    <button type="button" id="clear">Clear filters</button>
+  </div>
+
+  <section class="how" aria-labelledby="how-h">
+    <h2 id="how-h">How the numbers work</h2>
+    <div><h3>What gets scanned</h3><p id="how-scan">Public Vinted listings for the watched brands, newest first, in coats and jackets, bags and clothing.</p></div>
+    <div><h3>Estimated resale</h3><p id="how-est">Each listing is compared with the most similar listings of the same brand, line and item type. Asking prices are marked down, the closest matches count most, listings the bot has seen sell count double, and stale unsold listings count for less.</p></div>
+    <div><h3>The sticker</h3><p id="how-mult">The multiple is estimated resale divided by what you would pay all-in: price, Vinted's buyer fee and postage. A filled sticker clears the target with a specific title, close matches and no warning signs; a dashed one is worth a look.</p></div>
+    <div><h3>Checked by hand</h3><p>Each day the top new picks are opened and looked at: photo, description and seller. Where a listing has been checked, the verdict is on the card and its resale range replaces the automatic estimate.</p></div>
+    <div><h3>What it cannot tell you</h3><p>Whether an item is genuine, or how it looks in the hand. Low prices on big-name bags are often fakes. Read the warnings, check the seller and photos, and use Vinted's item verification where it is offered.</p></div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const gbp = n => n == null ? '—' : '£' + (Number.isInteger(n) ? n : n.toFixed(2));
+  const VIEWS = ['strong', 'all', 'shortlist', 'done', 'aside'];
+  const DEFAULTS = { view: 'strong', type: '', brand: '', gender: '', max: '', sort: 'score', fresh: false, q: '' };
+  let state = { ...DEFAULTS }, items = [], meta = {}, marks = {}, store = null, readOnly = false;
+  let shared = null;          // the marks as the shared store last reported them
+  const waiting = {};         // marks not yet confirmed by the shared store: id -> 'short' | 'bought' | 'pass' | null (cleared)
+  const writing = {};         // one write at a time per listing
+  const thumbs = {};          // listing id -> picture, filled in as the photo bundles arrive
+  let localPhotos = false;    // true when the page is opened from disk and reads the photo files directly
+
+  // The web copy of the board is locked: its listings and photos are encrypted, and the key is the part of the
+  // link after "#k=". That part of a link is never sent to the web server, so only someone holding the link can read it.
+  const LOCKED = document.documentElement.hasAttribute('data-locked');
+  let cryptoKey = null, usedKey = null;
+  const linkKey = () => { const m = /(?:^#|&)k=([A-Za-z0-9_-]{43})(?:&|$)/.exec(location.hash); return m ? m[1] : null; };
+  async function unlockWith(text) {
+    const raw = Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    const base = await crypto.subtle.importKey('raw', raw, 'HKDF', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode('vsb enc v1') },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  }
+  const unseal = (sealed, key) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: sealed.subarray(0, 12) }, key, sealed.subarray(12));
+  async function sealedFile(path, opts) {
+    const r = await fetch(path, opts);
+    if (!r.ok) throw new Error('missing');
+    return new Uint8Array(await r.arrayBuffer());
+  }
+  function gate(why) {
+    const text = {
+      nokey: ['This page needs its full link', 'Open it from the complete link you were sent. If the link was cut short, ask for it again.'],
+      stale: ['This link no longer works', 'It may be incomplete or out of date. Ask whoever shared it for the current link.'],
+      insecure: ['This page cannot open here', 'It needs a secure (https) connection and an up-to-date browser.'],
+    }[why] || ['The board could not be loaded', 'Check your connection and reload the page.'];
+    $('gate-h').textContent = text[0]; $('gate-p').textContent = text[1];
+    $('gate').hidden = false;
+    document.body.classList.add('gated');
+  }
+
+  const ago = ms => {
+    if (!ms) return '';
+    const m = Math.max(1, (Date.now() - ms) / 60000);
+    if (m < 60) return Math.round(m) + ' min ago';
+    if (m < 2160) return Math.round(m / 60) + 'h ago';
+    if (m < 20160) return Math.round(m / 1440) + ' days ago';
+    return Math.round(m / 10080) + ' weeks ago';
+  };
+  const safeUrl = u => typeof u === 'string' && u.startsWith('https://') ? u : null;
+
+  // ----- remembered filters and marks (this browser), plus the shared store when the page is hosted -----
+  const local = {
+    get(k, fallback) { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
+  };
+
+  function note(text) { const n = $('sync'); n.textContent = text || ''; n.hidden = !text; }
+
+  // Marks live in the board's shared store, so everyone working from the board sees the same shortlist.
+  // Without the store (page opened from disk, or signed out) they are kept in this browser only.
+  function connectStore() {
+    if (!window.claude || typeof window.claude.use !== 'function') return;
+    window.claude.use('db').then(db => {
+      if (!db) return;
+      store = db;
+      for (const key in waiting) push(key);                      // marks made before the store answered
+      let confirmed = false;
+      const slow = setTimeout(() => { if (!confirmed) note('The shared marks cannot be reached yet, so this shows the ones saved in this browser.'); }, 10000);
+      db.collection('marks').onSnapshot(snap => {
+        const cached = !!(snap.metadata && snap.metadata.fromCache);
+        if (cached && snap.empty) return;                        // an empty cache says nothing about what is stored
+        if (!cached && !confirmed) { confirmed = true; clearTimeout(slow); if (!readOnly) note(''); }
+        const next = {};
+        for (const doc of snap.docs) { const d = doc.data(); if (d && typeof d.s === 'string') next[doc.id] = d.s; }
+        shared = next;
+        marks = { ...next };
+        for (const key in waiting) { if (waiting[key]) marks[key] = waiting[key]; else delete marks[key]; }
+        local.set('vsb.marks', marks);
+        draw();
+      }, () => { clearTimeout(slow); store = null; note('The shared marks are unavailable right now. Marks you make are kept in this browser only.'); });
+    }).catch(() => {});
+  }
+
+  function setMark(id, s) {
+    if (readOnly) return;
+    const key = String(id), on = marks[key] !== s;
+    if (on) marks[key] = s; else delete marks[key];
+    local.set('vsb.marks', marks);
+    draw();
+    waiting[key] = on ? s : null;
+    push(key);
+  }
+
+  // Sends the latest mark for one listing to the shared store, one write at a time per listing.
+  function push(key) {
+    if (!store || writing[key] || !(key in waiting)) return;
+    const want = waiting[key];
+    const ref = store.doc('marks/' + key);
+    writing[key] = true;
+    (want ? ref.set({ s: want, at: Date.now() }) : ref.delete())
+      .then(() => { if (waiting[key] === want) delete waiting[key]; })
+      .catch(e => {
+        delete waiting[key];
+        if (e && e.code === 'invalid_argument') {              // this viewer may look but not change the shared marks
+          readOnly = true;
+          for (const k in waiting) delete waiting[k];
+          if (shared) { marks = { ...shared }; local.set('vsb.marks', marks); }
+          note('You can view this board, but only people with contributor access can shortlist or mark listings.');
+          draw();
+        } else note('That mark could not be saved to the shared board, so it is kept in this browser only.');
+      })
+      .then(() => { delete writing[key]; if (key in waiting) push(key); });
+  }
+
+  // ----- drawing -----
+  function strip(x) {
+    const max = Math.max(x.hi || 0, x.cost || 0, x.est || 0) * 1.08 || 1;
+    const pct = v => Math.max(0, Math.min(100, (v / max) * 100)) + '%';
+    const box = el('div');
+    const s = el('div', 'strip');
+    s.setAttribute('role', 'img');
+    const label = x.auto != null ? `You pay ${gbp(x.cost)} all-in. Checked by hand: likely resale ${gbp(x.lo)} to ${gbp(x.hi)}.`
+      : `You pay ${gbp(x.cost)} all-in. Similar listings mostly go for ${gbp(x.lo)} to ${gbp(x.hi)}; estimate ${gbp(x.est)}.`;
+    s.setAttribute('aria-label', label); s.title = label;
+    const band = el('i', 'band'); band.style.left = pct(x.lo); band.style.width = `calc(${pct(x.hi)} - ${pct(x.lo)})`;
+    const tick = el('i', 'tick'); tick.style.left = pct(x.est);
+    const dot = el('i', 'dot'); dot.style.left = pct(x.cost);
+    s.append(band, tick, dot);
+    const l = el('div', 'striplabel');
+    l.append(el('span', null, `You pay ${gbp(x.cost)}`), el('span', null, `${x.auto != null ? 'checked' : 'similar'} ${gbp(x.lo)}–${gbp(x.hi)}`));
+    box.append(s, l);
+    return box;
+  }
+
+  function card(x) {
+    const mark = marks[x.id];
+    const c = el('article', 'card' + (mark ? ' is-marked' : ''));
+    const href = safeUrl(x.url);
+    const photo = el(href ? 'a' : 'div', 'photo');
+    if (href) { photo.href = href; photo.target = '_blank'; photo.rel = 'noopener'; photo.setAttribute('aria-label', 'Open on Vinted: ' + x.title); }
+    if (x.img || x.ph) {
+      const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+      if (thumbs[x.id]) im.src = thumbs[x.id]; else if (localPhotos) im.src = x.img; else { im.dataset.id = x.id; im.hidden = true; }
+      photo.append(im);
+    }
+    if (x.mult != null) { const st = el('span', 'sticker' + (x.tier === 'strong' ? '' : ' soft'), x.mult.toFixed(1) + '×'); st.title = 'Estimated resale is ' + x.mult.toFixed(2) + ' times what you would pay'; photo.append(st); }
+    if (x.isNew) photo.append(el('span', 'newtag', 'NEW'));
+    c.append(photo);
+
+    const b = el('div', 'body');
+    b.append(el('div', 'brand', [x.brand, x.kind || x.family, x.gender].filter(Boolean).join(' · ')));
+    const h = el('h2', 'title');
+    if (href) { const a = el('a', null, x.title); a.href = href; a.target = '_blank'; a.rel = 'noopener'; h.append(a); } else h.textContent = x.title;
+    b.append(h);
+    b.append(el('div', 'spec', [x.line, x.size, x.cond].filter(Boolean).join(' · ')));
+
+    const m = el('div', 'money');
+    m.append(el('span', 'pay', gbp(x.price)));
+    if (x.was) m.append(el('span', 'was', gbp(x.was)));
+    const est = el('span', 'est'); est.append('resells ≈ ', el('b', null, gbp(x.est))); m.append(est);
+    if (x.profit != null) m.append(el('span', 'gain', '+' + gbp(x.profit)));
+    b.append(m, strip(x));
+
+    const conf = el('div', 'conf');
+    if (x.auto != null) conf.append(`Checked by hand · comparison alone said ${gbp(x.auto)}`);
+    else {
+      const bars = el('span', 'bars'); bars.dataset.n = { high: 3, medium: 2, low: 1 }[x.conf] || 0; bars.append(el('i'), el('i'), el('i'));
+      conf.append(bars, `${x.conf[0].toUpperCase() + x.conf.slice(1)} confidence · ${x.n} similar${x.nSold ? ', ' + x.nSold + ' sold' : ''}`);
+    }
+    b.append(conf);
+
+    if (x.flags && x.flags.length) { const ul = el('ul', 'flags'); for (const f of x.flags) ul.append(el('li', f.k, f.t)); b.append(ul); }
+    if (x.review) {
+      const r = el('div', 'review');
+      const verdict = { buy: 'Reviewed: buy', watch: 'Reviewed: watch', skip: 'Reviewed: set aside' }[x.review.verdict] || 'Reviewed';
+      r.append(el('b', null, verdict + '. '), x.review.note || '');
+      b.append(r);
+    }
+
+    const d = el('details');
+    d.append(el('summary', null, 'Why this price'));
+    const ul = el('ul');
+    for (const k of x.comps || []) {
+      const li = el('li');
+      const u = safeUrl(k.url);
+      const name = el(u ? 'a' : 'span', null, k.t + (k.sold ? ' (sold)' : k.gone ? ' (gone)' : ''));
+      if (u) { name.href = u; name.target = '_blank'; name.rel = 'noopener'; }
+      li.append(name, el('span', null, gbp(k.p)));
+      ul.append(li);
+    }
+    d.append(ul);
+    if (x.desc) d.append(el('p', null, x.desc));
+    b.append(d);
+
+    const foot = el('div', 'foot');
+    foot.append(el('div', 'facts', [x.upAt ? 'Listed ' + ago(x.upAt) : null, x.favs ? x.favs + ' favourites' : null, x.seller ? `seller ${x.seller.stars}★ (${x.seller.n})` : null].filter(Boolean).join(' · ')));
+    const acts = el('div', 'acts');
+    if (href) { const a = el('a', null, 'Open on Vinted ↗'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; acts.append(a); }
+    for (const [s, text] of [['short', 'Shortlist'], ['bought', 'Bought'], ['pass', 'Pass']]) {
+      const btn = el('button', null, text); btn.type = 'button'; btn.setAttribute('aria-pressed', String(mark === s)); btn.disabled = readOnly;
+      btn.addEventListener('click', () => setMark(x.id, s));
+      acts.append(btn);
+    }
+    foot.append(acts);
+    b.append(foot);
+    c.append(b);
+    return c;
+  }
+
+  async function loadPhotos() {
+    const fill = () => {
+      for (const im of document.querySelectorAll('img[data-id]')) {
+        const src = localPhotos ? (items.find(x => String(x.id) === im.dataset.id) || {}).img : thumbs[im.dataset.id];
+        if (src) { im.src = src; im.hidden = false; im.removeAttribute('data-id'); }
+      }
+    };
+    for (const file of meta.thumbFiles || []) {
+      try {
+        const r = await fetch(file);
+        if (!r.ok) throw new Error('missing');
+        const bundle = await r.json();
+        for (const id in bundle) if (typeof bundle[id] === 'string' && bundle[id].startsWith('data:image/')) thumbs[id] = bundle[id];
+      } catch { localPhotos = true; break; }
+      fill();
+    }
+    if (!(meta.thumbFiles || []).length) localPhotos = true;
+    fill();
+  }
+
+  const fetching = {};
+  const watcher = LOCKED && 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) { watcher.unobserve(e.target); showPhoto(e.target); }
+  }, { rootMargin: '800px 0px' }) : null;
+  async function openPhoto(name) {
+    const bytes = new Uint8Array(await unseal(await sealedFile('p/' + name + '.bin'), cryptoKey));
+    return URL.createObjectURL(new Blob([bytes], { type: bytes[0] === 0xff ? 'image/jpeg' : 'image/webp' }));
+  }
+  function showPhoto(box) {
+    const im = box.querySelector('img[data-id]');
+    if (!im) return;
+    const id = im.dataset.id, x = items.find(i => String(i.id) === id);
+    if (!x || !/^[a-f0-9]{8,64}$/.test(x.ph || '')) return;
+    fetching[id] = fetching[id] || openPhoto(x.ph).then(src => (thumbs[id] = src));
+    fetching[id].then(src => { if (im.dataset.id === id) { im.src = src; im.hidden = false; im.removeAttribute('data-id'); } }, () => { delete fetching[id]; });
+  }
+  function watchPhotos() {
+    if (watcher) watcher.disconnect();
+    let n = 0;
+    for (const im of document.querySelectorAll('img[data-id]')) {
+      if (!watcher || n++ < 12) showPhoto(im.parentElement);     // the top of the grid straight away, the rest as it comes near the screen
+      else watcher.observe(im.parentElement);
+    }
+  }
+
+  function inView(x, view) {
+    const m = marks[x.id];
+    if (view === 'shortlist') return m === 'short';
+    if (view === 'done') return m === 'bought' || m === 'pass';
+    if (view === 'aside') return x.tier === 'aside';
+    if (m === 'bought' || m === 'pass' || x.tier === 'aside') return false;
+    return view === 'all' || x.tier === 'strong';
+  }
+
+  function draw() {
+    for (const v of VIEWS) $('n-' + v).textContent = items.filter(x => inView(x, v)).length;
+    const q = state.q.trim().toLowerCase(), max = Number(state.max) || Infinity;
+    let rows = items.filter(x => inView(x, state.view)
+      && (!state.type || x.family === state.type) && (!state.brand || x.brand === state.brand) && (!state.gender || x.gender === state.gender)
+      && x.price <= max && (!state.fresh || x.isNew) && (!q || (x.title + ' ' + x.brand + ' ' + (x.line || '')).toLowerCase().includes(q)));
+    const by = { score: (a, b) => b.score - a.score, new: (a, b) => (b.upAt || b.fs) - (a.upAt || a.fs), mult: (a, b) => b.mult - a.mult, profit: (a, b) => b.profit - a.profit, price: (a, b) => a.price - b.price };
+    rows = rows.sort(by[state.sort] || by.score);
+    const grid = $('grid');
+    grid.replaceChildren(...rows.map(card));
+    $('empty').hidden = rows.length > 0;
+    $('count').textContent = rows.length ? `${rows.length} listing${rows.length === 1 ? '' : 's'}` + (rows.length ? `, ${rows.filter(x => x.price <= (meta.budget ? meta.budget.target : 150)).length} at £${meta.budget ? meta.budget.target : 150} or under` : '') : '';
+    for (const btn of $('tabs').children) btn.setAttribute('aria-pressed', String(btn.dataset.view === state.view));
+    if (LOCKED) watchPhotos();
+  }
+
+  function syncControls() {
+    $('f-type').value = state.type; $('f-brand').value = state.brand; $('f-gender').value = state.gender; $('f-max').value = state.max;
+    $('f-sort').value = state.sort; $('f-fresh').checked = state.fresh; $('f-q').value = state.q;
+  }
+  function changed() { local.set('vsb.filters', state); draw(); }
+
+  function start(saved) {
+    state = { ...DEFAULTS, ...local.get('vsb.filters', {}), ...(saved && saved.view ? saved : {}) };
+    marks = local.get('vsb.marks', {});
+    const fromHash = () => {
+      if (LOCKED) { const k = linkKey(); if (k && usedKey && k !== usedKey) location.reload(); return; }   // a different link was opened in this tab
+      const h = location.hash.slice(1); if (VIEWS.includes(h)) { state.view = h; draw(); }
+    };
+    if (LOCKED) {
+      const d = el('div');
+      d.append(el('h3', null, 'Your marks'), el('p', null, 'Shortlist, Bought and Pass are remembered on this device only. Other people using the link do not see them.'));
+      document.querySelector('.how').append(d);
+    }
+
+    $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.view = b.dataset.view; if (!LOCKED) try { history.replaceState(null, '', '#' + state.view); } catch { /* sandboxed */ } changed(); });
+    const bind = (id, key, ev = 'change', read = n => n.value) => $(id).addEventListener(ev, e => { state[key] = read(e.target); changed(); });
+    bind('f-type', 'type'); bind('f-brand', 'brand'); bind('f-gender', 'gender'); bind('f-max', 'max'); bind('f-sort', 'sort');
+    bind('f-fresh', 'fresh', 'change', n => n.checked); bind('f-q', 'q', 'input');
+    $('clear').addEventListener('click', () => { state = { ...DEFAULTS, view: state.view }; syncControls(); changed(); });
+    addEventListener('hashchange', fromHash);
+    if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => state);
+
+    load().then(data => {
+      meta = (data[0] && data[0]._meta) || {};
+      items = data.filter(x => x && x.id);
+      const count = (key, v) => items.filter(x => x[key] === v && x.tier !== 'aside').length;
+      for (const t of [...new Set(items.map(x => x.family))].sort()) $('f-type').append(new Option(`${t} (${count('family', t)})`, t));
+      for (const b of [...new Set(items.map(x => x.brand))].sort()) $('f-brand').append(new Option(`${b} (${count('brand', b)})`, b));
+      if (state.brand && !items.some(x => x.brand === state.brand)) state.brand = '';
+      if (state.type && !items.some(x => x.family === state.type)) state.type = '';
+      syncControls();
+      const when = meta.updated ? new Date(meta.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'unknown';
+      const s = $('summary'); s.textContent = '';
+      const n = v => el('b', null, Number(v || 0).toLocaleString('en-GB'));
+      s.append(n(meta.strong), ' strong deals and ', n(meta.possible), ' possibles from ', n(meta.tracked), ' Vinted listings across ', n(meta.brands), ' brands. ', n(meta.fresh), ' are new since the last scan. Updated ' + when + '.');
+      if (meta.stopped) { $('notice').hidden = false; $('notice').textContent = 'The last scan stopped early, so some brands may be out of date: ' + meta.stopped; }
+      if (meta.goal && meta.costs) {
+        $('how-mult').textContent = `The multiple is estimated resale divided by what you would pay all-in: price, Vinted's buyer fee and about £${meta.costs.postage} postage. A filled sticker clears ${meta.goal.multiple}× and £${meta.goal.minProfit} profit with a specific title, close matches and no warning signs; a dashed one is worth a look. Anything at ${meta.goal.tooGood || 5}× or more is treated as too good to be true. Listings over £${meta.budget.target} only appear when they clear ${meta.goal.multiple}×.`;
+        $('how-est').textContent = `Each listing is compared with the most similar listings of the same brand, line and item type. Asking prices are marked down ${Math.round((1 - meta.haircut) * 100)}%, the closest matches count most, listings the bot has seen sell count double (${Number(meta.soldSeen || 0).toLocaleString('en-GB')} confirmed so far), and stale unsold listings count for less.`;
+        $('how-scan').textContent = `Public Vinted listings for ${meta.brands} watched brands, newest first, in coats and jackets, bags and clothing. ${Number(meta.inBudget || 0).toLocaleString('en-GB')} of the ${Number(meta.tracked || 0).toLocaleString('en-GB')} tracked are £${meta.budget.max} or under.`;
+      }
+      fromHash();
+      draw();
+      if (!LOCKED) loadPhotos();
+      connectStore();
+    }).catch(e => { if (LOCKED) gate(e && e.message); else $('summary').textContent = 'The listings could not be loaded. Run the scan again to rebuild them.'; });
+  }
+
+  // The locked board: the key comes from the link, or from this browser if the link has been opened here before.
+  async function loadLocked() {
+    if (!window.crypto || !crypto.subtle) throw new Error('insecure');
+    const fromLink = linkKey(), kept = local.get('vsb.key', null);
+    const tries = [...new Set([fromLink, kept].filter(k => typeof k === 'string' && /^[A-Za-z0-9_-]{43}$/.test(k)))];
+    if (!tries.length) throw new Error('nokey');
+    const sealed = await sealedFile('d/board.bin', { cache: 'no-cache' });
+    for (const text of tries) {
+      let plain;
+      try { const key = await unlockWith(text); plain = await unseal(sealed, key); cryptoKey = key; } catch { continue; }   // not the key for this board
+      usedKey = text;
+      local.set('vsb.key', text);
+      if (text !== fromLink) try { history.replaceState(null, '', '#k=' + text); } catch { /* sandboxed */ }           // keep the address shareable
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+    throw new Error('stale');
+  }
+
+  function load() {
+    if (LOCKED) return loadLocked();
+    return fetch('listings.json', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('missing'); return r.json(); })
+      .catch(() => new Promise((res, rej) => {                       // opened straight from disk
+        const s = document.createElement('script'); s.src = 'listings.js';
+        s.onload = () => window.__LISTINGS__ ? res(window.__LISTINGS__) : rej(new Error('empty'));
+        s.onerror = () => rej(new Error('missing'));
+        document.head.append(s);
+      }));
+  }
+
+  if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);
+  else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
+})();
+</script>
+</body>
+</html>
